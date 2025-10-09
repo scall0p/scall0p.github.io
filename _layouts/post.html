@@ -1,0 +1,40 @@
+---
+layout: default
+---
+<article class="post">
+  <header>
+    <h1>{{ page.title }}</h1>
+    <p class="date">{{ page.date | date: "%b %-d, %Y" }}</p>
+  </header>
+
+  <div class="post-content">
+    {{ content }}
+  </div>
+</article>
+
+<!-- Normaliza imagens: remove tamanhos fixos e envolve em .shot -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.post-content img').forEach(function (img) {
+    // Remove tamanhos que bagunçam a largura
+    img.removeAttribute('width');
+    img.removeAttribute('height');
+    img.style.width = '';
+    img.style.maxWidth = '';
+    img.style.height = '';
+
+    // Se a imagem está dentro de <a>, embrulhe o <a>; senão, o <img>
+    const nodeToWrap = (img.parentElement && img.parentElement.tagName === 'A')
+      ? img.parentElement
+      : img;
+
+    // Evita embrulhar duas vezes
+    if (!nodeToWrap.closest('.shot')) {
+      const box = document.createElement('div');
+      box.className = 'shot';
+      nodeToWrap.parentNode.insertBefore(box, nodeToWrap);
+      box.appendChild(nodeToWrap);
+    }
+  });
+});
+</script>

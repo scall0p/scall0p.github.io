@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page.title | default: site.title }}</title>
+
+  <!-- Fonte Fira Code -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Reset básico */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0d1117;
+      color: #c9d1d9; /* texto claro */
+      font-family: 'Fira Code', monospace;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: #58a6ff;
+      text-decoration: none;
+    }
+
+    a:hover, a:focus {
+      text-decoration: underline;
+      color: #79c0ff;
+    }
+
+    header {
+      padding: 1rem 3rem;
+      border-bottom: 1px solid #30363d;
+      background-color: #0d1117;
+    }
+
+    .navbar {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .navbar-left .site-title {
+      font-weight: 700;
+      font-size: 1.7rem;
+      color: #58a6ff;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .navbar-right a {
+      margin-left: 1.4rem;
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 3rem;
+      flex-grow: 1;
+    }
+
+    footer {
+      max-width: 960px;
+      margin: 3rem auto;
+      padding: 0 3rem 2rem;
+      font-size: 0.9rem;
+      color: #8b949e;
+      user-select: none;
+    }
+
+    /* Responsivo */
+    @media (max-width: 600px) {
+      header {
+        padding: 1rem 1.5rem;
+      }
+
+      main, footer {
+        padding: 0 1.5rem;
+      }
+
+      .navbar {
+        flex-wrap: wrap;
+      }
+
+      .navbar-right {
+        margin-top: 0.6rem;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .navbar-right a {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="navbar-left">
+        <a href="{{ '/' | relative_url }}" class="site-title">scallop</a>
+      </div>
+      <div class="navbar-right">
+        <a href="{{ '/about/' | relative_url }}">About Me</a>
+        <a href="https://twitter.com/sc4ll0p" target="_blank" rel="noopener noreferrer">Twitter</a>
+        <a href="https://linkedin.com/in/scallop" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    {{ content }}
+  </main>
+
+  <footer>
+    &copy; {{ site.time | date: "%Y" }} - scallop
+  </footer>
+</body>
+</html>

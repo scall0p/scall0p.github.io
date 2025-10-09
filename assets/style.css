@@ -1,0 +1,168 @@
+/* Reset básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #121212;
+  color: #eee;
+  font-family: "Fira Code", monospace;
+  line-height: 1.5;
+  padding: 1rem 2rem;
+}
+
+/* Links */
+a {
+  color: #6cf;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover,
+a:focus {
+  text-decoration: underline;
+  color: #9cf;
+}
+
+/* Header / Navbar */
+header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #222;
+  padding-bottom: 1rem;
+}
+
+header h1 {
+  font-weight: 700;
+  font-size: 2rem;
+  margin-bottom: 0.4rem;
+  font-family: "Fira Code", monospace;
+}
+
+header h1 a {
+  color: #4da6ff;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+nav a {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Main content */
+main {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+article.post {
+  margin-bottom: 3rem;
+}
+
+article.post h2 {
+  font-weight: 700;
+  font-size: 1.6rem;
+  margin-bottom: 0.2rem;
+  font-family: "Fira Code", monospace;
+}
+
+.post-meta {
+  color: #888;
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+
+.post-tags a {
+  margin-right: 0.6rem;
+  font-size: 0.8rem;
+  color: #77aaff;
+}
+
+.post-excerpt {
+  color: #ccc;
+  font-size: 1rem;
+  margin-top: 0.5rem;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  margin-top: 4rem;
+  padding-top: 1rem;
+  border-top: 1px solid #222;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+/* Responsivo */
+@media (max-width: 600px) {
+  body {
+    padding: 1rem;
+  }
+  main {
+    max-width: 100%;
+  }
+  nav {
+    justify-content: center;
+  }
+}
+
+/* Largura consistente como nos posts do 0xdf */
+.post-content {
+  max-width: 900px;    /* ajuste se sua coluna for outra largura */
+  margin: 0 auto;
+}
+
+/* Caixa padrão para cada screenshot/imagem */
+.post-content .shot {
+  width: min(900px, 100%);
+  margin: 1.25rem auto;
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: rgba(6, 11, 17, 0.35);
+  box-shadow: 0 12px 24px rgba(2, 6, 23, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* A imagem sempre ocupa a largura da caixa, mantendo proporção */
+.post-content .shot > img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  border-radius: 6px;
+}
+
+/* Caso a imagem esteja dentro de <a> */
+.post-content .shot > a { display: block; }
+.post-content .shot > a > img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* (Opcional) Se quiser TODAS as caixas na MESMA proporção visual,
+   descomente este bloco: ele "letterboxa" imagens fora do 16:9 sem recortar. */
+/*
+.post-content .shot {
+  aspect-ratio: 16 / 9;
+  display: grid;
+}
+.post-content .shot > img,
+.post-content .shot > a > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;  // sem corte, adiciona faixas laterais/verticais quando necessário
+}
+*/
+
+@media (max-width: 800px) {
+  .post-content,
+  .post-content .shot { width: 100%; max-width: 100%; }
+}
