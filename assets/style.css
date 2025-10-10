@@ -1,4 +1,32 @@
-/* Reset básico */
+/* ========================================= */
+/* 1. RESET E VARIÁVEIS CSS (Mobile-First) */
+/* ========================================= */
+
+:root {
+  /* Largura máxima para o conteúdo principal */
+  --content-max-width: 700px;
+  --post-shot-max-width: 900px; /* Largura para o wrapper de imagens/shots */
+
+  /* Cores */
+  --color-background: #121212;
+  --color-text-main: #eee;
+  --color-link: #6cf;
+  --color-link-hover: #9cf;
+  --color-header-h1: #4da6ff;
+  --color-meta: #888;
+  --color-tag: #77aaff;
+  --color-border: #222;
+
+  /* Fontes e Tamanhos */
+  --font-mono: "Fira Code", monospace;
+  --font-size-base: 1rem;
+  --line-height-base: 1.5;
+
+  /* Paddings laterais fluidos (mobile/desktop) */
+  --padding-x: clamp(1rem, 4vw, 2rem);
+}
+
+/* Reset Básico */
 * {
   margin: 0;
   padding: 0;
@@ -6,50 +34,56 @@
 }
 
 body {
-  background-color: #121212;
-  color: #eee;
-  font-family: "Fira Code", monospace;
-  line-height: 1.5;
-  padding: 1rem 2rem;
+  background-color: var(--color-background);
+  color: var(--color-text-main);
+  font-family: var(--font-mono);
+  line-height: var(--line-height-base);
+  padding: 1rem var(--padding-x); /* Aplica padding lateral fluido */
 }
 
 /* Links */
 a {
-  color: #6cf;
+  color: var(--color-link);
   text-decoration: none;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, text-decoration 0.3s ease;
 }
 
 a:hover,
 a:focus {
   text-decoration: underline;
-  color: #9cf;
+  color: var(--color-link-hover);
 }
+
+/* ========================================= */
+/* 2. LAYOUT GERAL E TIPOGRAFIA */
+/* ========================================= */
 
 /* Header / Navbar */
 header {
   display: flex;
   flex-direction: column;
   margin-bottom: 2rem;
-  border-bottom: 1px solid #222;
+  border-bottom: 1px solid var(--color-border);
   padding-bottom: 1rem;
 }
 
 header h1 {
   font-weight: 700;
-  font-size: 2rem;
+  /* Tamanho de fonte fluido para h1 */
+  font-size: clamp(1.8rem, 4vw, 2.5rem); 
   margin-bottom: 0.4rem;
-  font-family: "Fira Code", monospace;
+  font-family: var(--font-mono);
 }
 
 header h1 a {
-  color: #4da6ff;
+  color: var(--color-header-h1);
 }
 
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  /* Espaçamento flexível para nav links */
+  gap: 0.8rem 1.5rem; 
 }
 
 nav a {
@@ -57,9 +91,10 @@ nav a {
   font-size: 0.9rem;
 }
 
-/* Main content */
+/* Conteúdo Principal */
 main {
-  max-width: 700px;
+  /* Centraliza e limita o conteúdo */
+  max-width: var(--content-max-width);
   margin: 0 auto;
 }
 
@@ -69,13 +104,14 @@ article.post {
 
 article.post h2 {
   font-weight: 700;
-  font-size: 1.6rem;
+  /* Tamanho de fonte fluido para h2 */
+  font-size: clamp(1.4rem, 3vw, 1.8rem); 
   margin-bottom: 0.2rem;
-  font-family: "Fira Code", monospace;
+  font-family: var(--font-mono);
 }
 
 .post-meta {
-  color: #888;
+  color: var(--color-meta);
   font-size: 0.8rem;
   margin-bottom: 0.4rem;
 }
@@ -83,12 +119,12 @@ article.post h2 {
 .post-tags a {
   margin-right: 0.6rem;
   font-size: 0.8rem;
-  color: #77aaff;
+  color: var(--color-tag);
 }
 
 .post-excerpt {
   color: #ccc;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   margin-top: 0.5rem;
 }
 
@@ -97,81 +133,91 @@ footer {
   text-align: center;
   margin-top: 4rem;
   padding-top: 1rem;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--color-border);
   font-size: 0.8rem;
   color: #666;
 }
 
-/* Responsivo */
-@media (max-width: 600px) {
-  body {
-    padding: 1rem;
-  }
+/* ========================================= */
+/* 3. ESTILOS DO POST (Responsividade da Imagem) */
+/* ========================================= */
+
+/* Container do conteúdo do post (largura mais ampla, se necessário, para imagens) */
+.post-content {
+  /* Permite que o wrapper de imagem quebre a largura menor de 'main' */
+  max-width: var(--post-shot-max-width); 
+  margin: 0 auto;
+}
+
+/* Caixa padrão para cada screenshot/imagem (.shot) */
+.post-content .shot {
+  /* Usa min() para garantir que a largura seja 100% no mobile,
+     e no máximo a largura definida no desktop (900px) */
+  width: min(var(--post-shot-max-width), 100%);
+  margin: 1.25rem auto;
+  padding: 0.75rem; /* Padding limpo e responsivo */
+  border-radius: 10px;
+  background: rgba(6, 11, 17, 0.35);
+  box-shadow: 0 12px 24px rgba(2, 6, 23, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+  /* Garante que o conteúdo (imagem) não vaze */
+  overflow: hidden; 
+}
+
+/* A imagem sempre ocupa 100% da largura da caixa e é responsiva */
+.post-content .shot img {
+  display: block;
+  width: 100%;
+  height: auto; /* ESSENCIAL para manter a proporção */
+  border-radius: 6px;
+  /* Removendo !important; pois não é mais necessário com a estrutura correta */
+}
+
+/* Garante que imagens dentro de links também sejam responsivas */
+.post-content .shot a { 
+  display: block; 
+}
+
+/* Legenda discreta (figuração/figcaption) */
+.post-content .shot figcaption {
+  font-size: 0.9rem;
+  color: #98a8b3;
+  margin-top: 0.6rem;
+  text-align: center;
+}
+
+/* ========================================= */
+/* 4. MEDIA QUERIES (Ajustes Finais para Mobile) */
+/* ========================================= */
+
+@media (max-width: 768px) {
+  /* No mobile, o conteúdo principal deve ter a largura total (100%) */
   main {
     max-width: 100%;
+    /* No mobile, o padding do main e do shot são definidos pelo padding do body */
+  }
+
+  /* Ajustes finos no header para mobile */
+  header h1 {
+    text-align: center;
   }
   nav {
     justify-content: center;
   }
-}
-
-/* Largura consistente como nos posts do 0xdf */
-.post-content {
-  max-width: 900px;    /* ajuste se sua coluna for outra largura */
-  margin: 0 auto;
-}
-
-/* Caixa padrão para cada screenshot/imagem */
-.post-content .shot {
-  width: min(900px, 100%);
-  margin: 1.25rem auto;
-  padding: 0.5rem;
-  border-radius: 10px;
-  background: rgba(6, 11, 17, 0.35);
-  box-shadow: 0 12px 24px rgba(2, 6, 23, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
-}
-
-/* A imagem sempre ocupa a largura da caixa, mantendo proporção */
-.post-content .shot > img {
-  display: block !important;
-  width: 100% !important;
-  height: auto !important;
-  border-radius: 6px;
-}
-
-/* Caso a imagem esteja dentro de <a> */
-.post-content .shot > a { display: block; }
-.post-content .shot > a > img {
-  display: block !important;
-  width: 100% !important;
-  height: auto !important;
-}
-
-/* (Opcional) Se quiser TODAS as caixas na MESMA proporção visual,
-   descomente este bloco: ele "letterboxa" imagens fora do 16:9 sem recortar. */
-/*
-.post-content .shot {
-  aspect-ratio: 16 / 9;
-  display: grid;
-}
-.post-content .shot > img,
-.post-content .shot > a > img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;  // sem corte, adiciona faixas laterais/verticais quando necessário
-}
-*/
-
-/* ---------- Base mobile-first ---------- */
-:root{
-  --container: 900px;           /* largura máxima do conteúdo */
-  --pad-x: clamp(12px, 4vw, 24px);
-  --fs-0: clamp(14px, 1.6vw, 16px);
-  --fs-1: clamp(18px, 2vw, 22px);   /* h2 */
-  --fs-2: clamp(22px, 3vw
-}
-
-@media (max-width: 800px) {
-  .post-content,
-  .post-content .shot { width: 100%; max-width: 100%; }
+  
+  /* Reduz o padding do body em telas muito pequenas */
+  body {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  
+  /* Garante que o .shot ocupe toda a largura disponível sem vazamentos */
+  .post-content .shot { 
+    border-radius: 0; /* Remove bordas arredondadas nas bordas da tela */
+    margin-left: calc(-1 * var(--padding-x)); /* Truque para esticar até a borda */
+    margin-right: calc(-1 * var(--padding-x));
+    width: calc(100% + (2 * var(--padding-x)));
+    max-width: 100vw; /* Garante que não vá além da viewport */
+    padding-left: var(--padding-x); /* Repõe o padding interno */
+    padding-right: var(--padding-x);
+  }
 }
