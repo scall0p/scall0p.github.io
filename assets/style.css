@@ -24,6 +24,9 @@
 
   /* Paddings laterais fluidos (mobile/desktop) */
   --padding-x: clamp(1rem, 4vw, 2rem);
+  
+  /* Adicionado para espaçamento vertical e horizontal no body, mais legível no mobile */
+  --padding-y-base: 1.5rem;
 }
 
 /* Reset Básico */
@@ -38,7 +41,9 @@ body {
   color: var(--color-text-main);
   font-family: var(--font-mono);
   line-height: var(--line-height-base);
-  padding: 1rem var(--padding-x); /* Aplica padding lateral fluido */
+  /* Atualizado: usa padding-y-base para o topo/base, permitindo ajustes específicos */
+  padding: var(--padding-y-base) var(--padding-x); 
+  text-align: left; /* Garante que o texto do body/main comece à esquerda */
 }
 
 /* Links */
@@ -65,12 +70,14 @@ header {
   margin-bottom: 2rem;
   border-bottom: 1px solid var(--color-border);
   padding-bottom: 1rem;
+  /* IMPORTANTE: Mantém o cabeçalho alinhado à esquerda por padrão no desktop */
+  text-align: left; 
 }
 
 header h1 {
   font-weight: 700;
-  /* Tamanho de fonte fluido para h1 */
-  font-size: clamp(1.8rem, 4vw, 2.5rem); 
+  /* Títulos fluidos */
+  font-size: clamp(1.8rem, 4.5vw, 2.5rem); 
   margin-bottom: 0.4rem;
   font-family: var(--font-mono);
 }
@@ -96,6 +103,7 @@ main {
   /* Centraliza e limita o conteúdo */
   max-width: var(--content-max-width);
   margin: 0 auto;
+  text-align: left; /* Garante alinhamento esquerdo para o texto principal */
 }
 
 article.post {
@@ -104,9 +112,16 @@ article.post {
 
 article.post h2 {
   font-weight: 700;
-  /* Tamanho de fonte fluido para h2 */
-  font-size: clamp(1.4rem, 3vw, 1.8rem); 
+  font-size: clamp(1.5rem, 3.5vw, 1.8rem); 
   margin-bottom: 0.2rem;
+  margin-top: 1.5rem; 
+  font-family: var(--font-mono);
+}
+
+article.post h3 {
+  font-weight: 700;
+  font-size: clamp(1.3rem, 3.5vw, 1.5rem); 
+  margin-top: 1rem;
   font-family: var(--font-mono);
 }
 
@@ -139,45 +154,35 @@ footer {
 }
 
 /* ========================================= */
-/* 3. ESTILOS DO POST (Responsividade da Imagem) */
+/* 3. ESTILOS DO POST (Imagens) */
 /* ========================================= */
 
-/* Container do conteúdo do post (largura mais ampla, se necessário, para imagens) */
 .post-content {
-  /* Permite que o wrapper de imagem quebre a largura menor de 'main' */
   max-width: var(--post-shot-max-width); 
   margin: 0 auto;
 }
 
-/* Caixa padrão para cada screenshot/imagem (.shot) */
 .post-content .shot {
-  /* Usa min() para garantir que a largura seja 100% no mobile,
-     e no máximo a largura definida no desktop (900px) */
   width: min(var(--post-shot-max-width), 100%);
   margin: 1.25rem auto;
-  padding: 0.75rem; /* Padding limpo e responsivo */
+  padding: 0.75rem; 
   border-radius: 10px;
   background: rgba(6, 11, 17, 0.35);
   box-shadow: 0 12px 24px rgba(2, 6, 23, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
-  /* Garante que o conteúdo (imagem) não vaze */
   overflow: hidden; 
 }
 
-/* A imagem sempre ocupa 100% da largura da caixa e é responsiva */
 .post-content .shot img {
   display: block;
   width: 100%;
-  height: auto; /* ESSENCIAL para manter a proporção */
+  height: auto; 
   border-radius: 6px;
-  /* Removendo !important; pois não é mais necessário com a estrutura correta */
 }
 
-/* Garante que imagens dentro de links também sejam responsivas */
 .post-content .shot a { 
   display: block; 
 }
 
-/* Legenda discreta (figuração/figcaption) */
 .post-content .shot figcaption {
   font-size: 0.9rem;
   color: #98a8b3;
@@ -186,38 +191,51 @@ footer {
 }
 
 /* ========================================= */
-/* 4. MEDIA QUERIES (Ajustes Finais para Mobile) */
+/* 4. MEDIA QUERIES (Centralização DEFINITIVA) */
 /* ========================================= */
 
 @media (max-width: 768px) {
-  /* No mobile, o conteúdo principal deve ter a largura total (100%) */
-  main {
-    max-width: 100%;
-    /* No mobile, o padding do main e do shot são definidos pelo padding do body */
+  
+  /* Ajustes gerais de espaçamento no mobile */
+  body {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
   }
-
-  /* Ajustes finos no header para mobile */
-  header h1 {
-    text-align: center;
+  
+  /* Centralização do Cabeçalho do Site */
+  header {
+      text-align: center; /* Centraliza o H1 do site */
   }
+  
+  /* Centraliza os links de navegação */
   nav {
     justify-content: center;
+    gap: 0.5rem 1rem; 
   }
   
-  /* Reduz o padding do body em telas muito pequenas */
-  body {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+  /* Centraliza TÍTULOS e METADADOS do POST (dentro do main) */
+  main h1, 
+  main h2, 
+  main h3,
+  .post-meta {
+      text-align: center !important; /* Força o alinhamento central */
   }
   
-  /* Garante que o .shot ocupe toda a largura disponível sem vazamentos */
+  /* Imagem Full-Bleed */
+  .post-content { 
+    padding-left: 0;
+    padding-right: 0; 
+  }
+  
   .post-content .shot { 
-    border-radius: 0; /* Remove bordas arredondadas nas bordas da tela */
-    margin-left: calc(-1 * var(--padding-x)); /* Truque para esticar até a borda */
-    margin-right: calc(-1 * var(--padding-x));
-    width: calc(100% + (2 * var(--padding-x)));
-    max-width: 100vw; /* Garante que não vá além da viewport */
-    padding-left: var(--padding-x); /* Repõe o padding interno */
-    padding-right: var(--padding-x);
+    max-width: 100%; 
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 0; 
+    padding: 0.7rem var(--content-padding-x); 
+    box-shadow: 0 6px 15px rgba(2,6,23,0.45), 0 1px 4px rgba(0,0,0,0.3);
   }
 }

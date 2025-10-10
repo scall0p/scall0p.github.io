@@ -5,9 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ page.title | default: site.title }}</title>
 
-  <!-- Fonte Fira Code -->
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet" />
 
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
+        crossorigin="anonymous">
+        
   <style>
     /* Reset básico */
     * {
@@ -18,7 +22,7 @@
 
     body {
       background-color: #0d1117;
-      color: #c9d1d9; /* texto claro */
+      color: #c9d1d9;
       font-family: 'Fira Code', monospace;
       line-height: 1.6;
       min-height: 100vh;
@@ -36,23 +40,14 @@
       color: #79c0ff;
     }
 
+    /* === ESTILOS SIMPLIFICADOS (MANTENDO APARÊNCIA) === */
+
     header {
-      padding: 1rem 3rem;
       border-bottom: 1px solid #30363d;
       background-color: #0d1117;
     }
-
-    .navbar {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 1rem;
-    }
-
-    .navbar-left .site-title {
+    
+    .site-title { /* Usado no navbar-left */
       font-weight: 700;
       font-size: 1.7rem;
       color: #58a6ff;
@@ -60,76 +55,53 @@
       line-height: 1;
       user-select: none;
     }
-
-    .navbar-right a {
-      margin-left: 1.4rem;
-      white-space: nowrap;
-    }
-
-    main {
-      max-width: 960px;
-      margin: 2rem auto;
-      padding: 0 3rem;
-      flex-grow: 1;
-    }
-
+    
+    /* Footer */
     footer {
-      max-width: 960px;
-      margin: 3rem auto;
-      padding: 0 3rem 2rem;
       font-size: 0.9rem;
       color: #8b949e;
       user-select: none;
+      /* Ajuste de espaçamento feito com classes Bootstrap: mt-5, p-3 */
     }
-
-    /* Responsivo */
-    @media (max-width: 600px) {
-      header {
-        padding: 1rem 1.5rem;
-      }
-
-      main, footer {
-        padding: 0 1.5rem;
-      }
-
-      .navbar {
-        flex-wrap: wrap;
-      }
-
-      .navbar-right {
-        margin-top: 0.6rem;
-        width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-      }
-
-      .navbar-right a {
-        margin-left: 0;
-      }
-    }
+    
+    /* Regras de títulos (H1, H2, H3) não são mais necessárias aqui; 
+       o Bootstrap as torna responsivas por padrão. */
   </style>
 </head>
 <body>
-  <header>
-    <nav class="navbar">
+  
+  <header class="p-3">
+    <nav class="navbar navbar-expand-md container-fluid">
+      
       <div class="navbar-left">
         <a href="{{ '/' | relative_url }}" class="site-title">scallop</a>
       </div>
-      <div class="navbar-right">
-        <a href="{{ '/about/' | relative_url }}">About Me</a>
-        <a href="https://twitter.com/sc4ll0p" target="_blank" rel="noopener noreferrer">Twitter</a>
-        <a href="https://linkedin.com/in/scallop" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      
+      <div class="navbar-right d-flex flex-wrap justify-content-center mt-2 mt-md-0">
+        <a href="{{ '/about/' | relative_url }}" class="nav-link mx-2 p-0">About Me</a>
+        <a href="https://twitter.com/sc4ll0p" target="_blank" rel="noopener noreferrer" class="nav-link mx-2 p-0">Twitter</a>
+        <a href="https://linkedin.com/in/scallop" target="_blank" rel="noopener noreferrer" class="nav-link mx-2 p-0">LinkedIn</a>
       </div>
     </nav>
   </header>
-
-  <main>
-    {{ content }}
+  
+  <div class="border-bottom" style="border-bottom-color: #30363d !important;"></div>
+  
+  <main class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-xl-9 pt-4"> 
+        
+        {{ content }}
+      </div>
+    </div>
   </main>
 
-  <footer>
+  <footer class="text-center container-fluid mt-5 p-3">
     &copy; {{ site.time | date: "%Y" }} - scallop
   </footer>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" 
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" 
+          crossorigin="anonymous"></script>
 </body>
 </html>
