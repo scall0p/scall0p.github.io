@@ -162,6 +162,15 @@ footer {
 }
 */
 
+/* ---------- Base mobile-first ---------- */
+:root{
+  --container: 900px;           /* largura máxima do conteúdo */
+  --pad-x: clamp(12px, 4vw, 24px);
+  --fs-0: clamp(14px, 1.6vw, 16px);
+  --fs-1: clamp(18px, 2vw, 22px);   /* h2 */
+  --fs-2: clamp(22px, 3vw
+}
+
 @media (max-width: 800px) {
   .post-content,
   .post-content .shot { width: 100%; max-width: 100%; }
