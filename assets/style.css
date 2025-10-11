@@ -5,14 +5,14 @@
 :root {
   /* Largura máxima para o conteúdo principal */
   --content-max-width: 700px;
-  --post-shot-max-width: 900px; /* Largura para o wrapper de imagens/shots */
+  --post-shot-max-width: 900px;
 
   /* Cores */
   --color-background: #121212;
   --color-text-main: #eee;
-  --color-link: #6cf;
+  --color-link: #6cf; 
   --color-link-hover: #9cf;
-  --color-header-h1: #4da6ff;
+  --color-header-h1: #4da6ff; /* Cor Única para Navbar e Títulos */
   --color-meta: #888;
   --color-tag: #77aaff;
   --color-border: #222;
@@ -41,16 +41,19 @@ body {
   color: var(--color-text-main);
   font-family: var(--font-mono);
   line-height: var(--line-height-base);
-  /* Atualizado: usa padding-y-base para o topo/base, permitindo ajustes específicos */
-  padding: var(--padding-y-base) var(--padding-x); 
-  text-align: left; /* Garante que o texto do body/main comece à esquerda */
+  padding: var(--padding-y-base) 0;
+  text-align: left;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Links */
+/* ------------------------------------------- */
+/* LINKS GERAIS (MANTIDOS APENAS PARA POSTS E FOOTER) */
+/* ------------------------------------------- */
 a {
   color: var(--color-link);
   text-decoration: none;
-  transition: color 0.3s ease, text-decoration 0.3s ease;
 }
 
 a:hover,
@@ -59,51 +62,62 @@ a:focus {
   color: var(--color-link-hover);
 }
 
+
 /* ========================================= */
-/* 2. LAYOUT GERAL E TIPOGRAFIA */
+/* 2. LAYOUT GERAL E TIPOGRAFIA (AJUSTES PÓS-BOOTSTRAP) */
 /* ========================================= */
 
-/* Header / Navbar */
 header {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 1rem;
-  /* IMPORTANTE: Mantém o cabeçalho alinhado à esquerda por padrão no desktop */
-  text-align: left; 
+    border-bottom: 1px solid var(--color-border) !important;
+    background-color: var(--color-background) !important;
+    margin-bottom: 2rem;
+    display: block; 
 }
 
-header h1 {
+/* ------------------------------------------- */
+/* CORREÇÃO DE COR DA NAVBAR INTEIRA (scallop e Links) - SOLUÇÃO FINAL */
+/* ------------------------------------------- */
+
+/* Título "scallop" */
+.site-title {
   font-weight: 700;
-  /* Títulos fluidos */
-  font-size: clamp(1.8rem, 4.5vw, 2.5rem); 
-  margin-bottom: 0.4rem;
-  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  /* FORÇA A COR DESEJADA (#4da6ff) com valor HEX direto */
+  color: #4da6ff !important; 
+  letter-spacing: -0.04em;
+  line-height: 1;
+  user-select: none;
+  text-decoration: none !important;
 }
 
-header h1 a {
-  color: var(--color-header-h1);
+/* Links "About Me", "Twitter", "LinkedIn" */
+/* APLICAÇÃO DE COR NO ELEMENTO A DENTRO DO NAV-LINK (Máxima Especificidade) */
+.navbar-nav a.nav-link {
+    /* FORÇA A COR DESEJADA (#4da6ff) com valor HEX direto */
+    color: #4da6ff !important; 
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none !important;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  /* Espaçamento flexível para nav links */
-  gap: 0.8rem 1.5rem; 
+/* REMOVIDO TODO EFEITO DE HOVER PARA NAVBAR INTEIRA */
+.site-title:hover,
+.site-title:focus,
+.navbar-nav a.nav-link:hover,
+.navbar-nav a.nav-link:focus {
+    /* Mantém a cor original e remove sublinhado ao passar o mouse */
+    color: #4da6ff !important;
+    text-decoration: none !important;
 }
 
-nav a {
-  font-weight: 600;
-  font-size: 0.9rem;
-}
 
 /* Conteúdo Principal */
 main {
-  /* Centraliza e limita o conteúdo */
   max-width: var(--content-max-width);
   margin: 0 auto;
-  text-align: left; /* Garante alinhamento esquerdo para o texto principal */
+  padding: 0 var(--padding-x);
+  text-align: left;
+  flex-grow: 1;
 }
 
 article.post {
@@ -111,6 +125,8 @@ article.post {
 }
 
 article.post h2 {
+  /* Garante que o título do post também use a cor --color-header-h1 */
+  color: var(--color-header-h1);
   font-weight: 700;
   font-size: clamp(1.5rem, 3.5vw, 1.8rem); 
   margin-bottom: 0.2rem;
@@ -191,7 +207,7 @@ footer {
 }
 
 /* ========================================= */
-/* 4. MEDIA QUERIES (Centralização DEFINITIVA) */
+/* 4. MEDIA QUERIES (Ajustes Mobile) */
 /* ========================================= */
 
 @media (max-width: 768px) {
@@ -200,27 +216,18 @@ footer {
   body {
     padding-top: 1rem;
     padding-bottom: 1rem;
-    padding-left: 0.8rem;
-    padding-right: 0.8rem;
   }
   
-  /* Centralização do Cabeçalho do Site */
-  header {
-      text-align: center; /* Centraliza o H1 do site */
+  main {
+      padding: 0 0.8rem;
   }
   
-  /* Centraliza os links de navegação */
-  nav {
-    justify-content: center;
-    gap: 0.5rem 1rem; 
-  }
-  
-  /* Centraliza TÍTULOS e METADADOS do POST (dentro do main) */
+  /* Garantindo o alinhamento centralizado do conteúdo principal no mobile */
   main h1, 
   main h2, 
   main h3,
   .post-meta {
-      text-align: center !important; /* Força o alinhamento central */
+      text-align: center !important;
   }
   
   /* Imagem Full-Bleed */
@@ -235,7 +242,7 @@ footer {
     margin-left: 0;
     margin-right: 0;
     border-radius: 0; 
-    padding: 0.7rem var(--content-padding-x); 
+    padding: 0.7rem var(--padding-x); 
     box-shadow: 0 6px 15px rgba(2,6,23,0.45), 0 1px 4px rgba(0,0,0,0.3);
   }
 }
