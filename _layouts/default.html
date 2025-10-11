@@ -71,19 +71,18 @@
 <body>
   
   <header class="p-3">
-    <nav class="navbar navbar-expand-md container-fluid">
-      
-      <div class="navbar-left">
-        <a href="{{ '/' | relative_url }}" class="site-title">scallop</a>
-      </div>
-      
-      <div class="navbar-right d-flex flex-wrap justify-content-center mt-2 mt-md-0">
-        <a href="{{ '/about/' | relative_url }}" class="nav-link mx-2 p-0">About Me</a>
-        <a href="https://twitter.com/sc4ll0p" target="_blank" rel="noopener noreferrer" class="nav-link mx-2 p-0">Twitter</a>
-        <a href="https://linkedin.com/in/scallop" target="_blank" rel="noopener noreferrer" class="nav-link mx-2 p-0">LinkedIn</a>
-      </div>
+    <nav class="navbar navbar-expand-md"> 
+        
+        <a href="{{ '/' | relative_url }}" class="navbar-brand site-title p-0">scallop</a>
+        
+        <div class="navbar-nav d-flex ms-auto align-items-center">
+            <a href="{{ '/about/' | relative_url }}" class="nav-link mx-2 p-0">About Me</a>
+            <a href="https://twitter.com/sc4ll0p" target="_blank" rel="noopener noreferrer" class="nav-link mx-2 p-0">Twitter</a>
+            <a href="https://linkedin.com/in/scallop" target="_blank" rel="noopener noreferrer" class="nav-link mx-2 p-0">LinkedIn</a>
+        </div>
     </nav>
   </header>
+  
   
   <div class="border-bottom" style="border-bottom-color: #30363d !important;"></div>
   
