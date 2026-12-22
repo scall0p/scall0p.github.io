@@ -230,7 +230,7 @@ tags: [moodle, ssrf, cve, cloud-metadata, pentest, unidade37]
 
 During an authenticated pentest against a Moodle instance, I found an SSRF in the URL Downloader repository. Any logged-in student can pass an arbitrary URL in the `file` parameter of `/repository/repository_ajax.php`, and Moodle's SSRF protection does not stop it.
 
-The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Default Initialization of Resource), with a CVSS 3.1 score of 9.6 (`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`). It affects Moodle 5.3.2 (latest stable), 4.5 LTS and all supported versions. I reported it to Moodle on 2026-12-16 and requested a CVE ID from MITRE CNA-LR on 2026-12-21. There is no vendor fix at the time of writing. Research and write-up by Unidade 37 Security Research (Vinicius Vieira, scallop).
+The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Default Initialization of Resource), with a CVSS 3.1 score of 9.6 (`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`). It affects Moodle 5.3.2 (latest stable), 4.5 LTS and all supported versions. I reported it to Moodle on 2026-12-16. There is no vendor fix at the time of writing. Research and write-up by Unidade 37 Security Research (Vinicius Vieira, scallop).
 
 | # | Main section |
 | --- | --- |
@@ -514,7 +514,6 @@ CVSS 3.1: 9.6 Critical, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`
 
 ## References
 
-- MITRE CVE ID request: pending (MITRE CNA-LR)
 - [CWE-918](https://cwe.mitre.org/data/definitions/918.html)
 - [CWE-1188](https://cwe.mitre.org/data/definitions/1188.html)
 - [Moodle HTTP Security docs](https://docs.moodle.org/503/en/HTTP_security)
