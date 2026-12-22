@@ -230,7 +230,7 @@ tags: [moodle, ssrf, cve, cloud-metadata, pentest, unidade37]
 
 During an authenticated pentest against a Moodle instance, I found an SSRF in the URL Downloader repository. Any logged-in student can pass an arbitrary URL in the `file` parameter of `/repository/repository_ajax.php`, and Moodle's SSRF protection does not stop it.
 
-The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Default Initialization of Resource), with a CVSS 3.1 score of 9.6 (`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`). It affects Moodle 5.3.2 (latest stable), 4.5 LTS and all supported versions. I reported it to Moodle on 2026-12-16. There is no vendor fix at the time of writing. Research and write-up by Unidade 37 Security Research (Vinicius Vieira, scallop).
+The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Default Initialization of Resource), with a CVSS 3.1 score of 9.6 (`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`). Tested against Moodle 5.3.2 and 4.5 LTS code paths; the same URL Downloader flow is present in supported versions. I reported it to Moodle on 2026-12-16. There is no vendor fix at the time of writing. Research and write-up by Unidade 37 Security Research (Vinicius Vieira, scallop).
 
 | # | Main section |
 | --- | --- |
@@ -248,7 +248,7 @@ The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Defaul
 
 Moodle is an open source Learning Management System used by schools and universities all over the world. Its URL Downloader repository lets users fetch a file from a URL supplied through the `file` parameter, and it is enabled by default on new installs (`repo_id=6` on a fresh install and `repo_id=5` on the instance I tested).
 
-I ran into this while testing a production Moodle 4.1+ instance with a student account. Later I reproduced the full chain in a local Moodle 5.3.2 Docker lab. The result is the same in both cases: the `file` parameter reaches URLs it should never reach, and the protection Moodle added for this path either has gaps or is not active at all.
+I ran into this while testing a live production Moodle instance with a student account. Later I reproduced the full chain in a local Moodle 5.3.2 Docker lab. The result is the same in both cases: the `file` parameter reaches URLs it should never reach, and the protection Moodle added for this path either has gaps or is not active at all.
 
 ## URL Downloader repository functionality
 
@@ -366,7 +366,7 @@ On an instance that was upgraded from a pre-4.5 version:
 - `curl_security_helper.is_enabled()` returns `false`
 - the `file` parameter can reach all internal IPs, all cloud metadata endpoints and all TCP ports
 
-There is no warning, no notification and no admin check. The production instance I tested was an upgraded Moodle 4.1+ install with an empty blocklist, so `curl_security_helper` was not doing anything there either.
+There is no warning, no notification and no admin check. The production instance I tested was an upgraded production Moodle install with an empty blocklist, so `curl_security_helper` was not doing anything there either.
 
 ## Proof of concept
 
@@ -410,12 +410,12 @@ The same `file` parameter reached Redis on `172.29.0.6:6379` and returned `Empty
 
 ## Production evidence (redacted)
 
-I confirmed the same behavior during an authenticated pentest against a production Moodle 4.1+ instance. The target was an upgraded install behind an Akamai WAF, so this was not just a lab replay: I had to work with a live student session, real internal services and a WAF that inspected request bodies. Sensitive hostnames, session values and source keys are redacted in red in the screenshots below.
+I confirmed the same behavior during an authenticated assessment against a live production Moodle instance. The target was an upgraded install behind an Akamai WAF, so this was not just a lab replay: I had to work with a live student session, real internal services and a WAF that inspected request bodies. Sensitive hostnames, session values and source keys are redacted in red in the screenshots below.
 
 The first useful signal came from `action=list`. I pointed `file` at an internal page and watched what Moodle returned. Instead of blocking the request, Moodle fetched the page and returned an internal file listing with a valid `sourcekey`:
 
 <figure class="responsive">
-  <img src="{{ '/assets/images/moodle-ssrf/07-burp-production-ssrf-list-redacted.png' | relative_url }}" alt="Production pentest: file parameter lists the internal host and returns a source key (redacted)">
+  <img src="{{ '/assets/images/moodle-ssrf/07-burp-production-ssrf-list-redacted.png' | relative_url }}" alt="Production validation: file parameter lists the internal host and returns a source key (redacted)">
   <figcaption>file parameter lists the internal host and returns a source key (redacted)</figcaption>
 </figure>
 
@@ -424,7 +424,7 @@ That `sourcekey` was the piece I needed for the next step. I pointed `file` at a
 With the `source` and `sourcekey` from the first response, I moved to `action=download`. Moodle fetched the internal file, saved it in the authenticated user's draft area and returned the draftfile URL:
 
 <figure class="responsive">
-  <img src="{{ '/assets/images/moodle-ssrf/09-burp-production-ssrf-exfil-redacted.png' | relative_url }}" alt="Production pentest: internal file fetched and written to the authenticated user's draft area (redacted)">
+  <img src="{{ '/assets/images/moodle-ssrf/09-burp-production-ssrf-exfil-redacted.png' | relative_url }}" alt="Production validation: internal file fetched and written to the authenticated user's draft area (redacted)">
   <figcaption>internal file fetched and written to the authenticated user's draft area (redacted)</figcaption>
 </figure>
 
@@ -465,25 +465,25 @@ The chain from the `Location` header to `server-status` was:
 This turns the SSRF into arbitrary internal HTTP response exfiltration, not just a connection check. Using the public echo endpoint to generate the `sourcekey` for `http://127.0.0.1/server-status`:
 
 <figure class="responsive">
-  <img src="{{ '/assets/images/moodle-ssrf/13-burp-production-ssrf-arbitrary-sourcekey-redacted.png' | relative_url }}" alt="Production pentest: internal URL listed as an image, generating a valid sourcekey for http://127.0.0.1/server-status (redacted)">
+  <img src="{{ '/assets/images/moodle-ssrf/13-burp-production-ssrf-arbitrary-sourcekey-redacted.png' | relative_url }}" alt="Production validation: internal URL listed as an image, generating a valid sourcekey for http://127.0.0.1/server-status (redacted)">
   <figcaption>internal URL listed as an image, generating a valid sourcekey for server-status (redacted)</figcaption>
 </figure>
 
 The download action then saved the internal response in the user's draft area:
 
 <figure class="responsive">
-  <img src="{{ '/assets/images/moodle-ssrf/14-burp-production-ssrf-arbitrary-download-redacted.png' | relative_url }}" alt="Production pentest: arbitrary internal URL downloaded into the user draft area (redacted)">
+  <img src="{{ '/assets/images/moodle-ssrf/14-burp-production-ssrf-arbitrary-download-redacted.png' | relative_url }}" alt="Production validation: arbitrary internal URL downloaded into the user draft area (redacted)">
   <figcaption>arbitrary internal URL downloaded into the user draft area (redacted)</figcaption>
 </figure>
 
 When I opened the saved file, I was looking at the Apache `server-status` page from the shared web server. It listed multiple vhosts, including the production and staging Moodle instances, plus active requests with client IPs, methods, paths and Moodle `sesskey` values from other sessions:
 
 <figure class="responsive">
-  <img src="{{ '/assets/images/moodle-ssrf/16-burp-production-ssrf-server-status-sesskey-redacted.png' | relative_url }}" alt="Production pentest: downloaded Apache server-status page exposes active requests and Moodle sesskey values from other sessions (redacted)">
+  <img src="{{ '/assets/images/moodle-ssrf/16-burp-production-ssrf-server-status-sesskey-redacted.png' | relative_url }}" alt="Production validation: downloaded Apache server-status page exposes active requests and Moodle sesskey values from other sessions (redacted)">
   <figcaption>Apache server-status page exposes active requests and sesskey values from other sessions (redacted)</figcaption>
 </figure>
 
-The leaked `server-status` data included the Apache and OpenSSL versions, server uptime and traffic counters, multiple vhosts, including the production and staging Moodle instances, plus active requests with client IPs, methods, paths and Moodle `sesskey` values from other sessions.
+The leaked `server-status` data included the Apache and OpenSSL versions, server uptime and traffic counters, multiple vhosts, active client IPs, and active Moodle requests containing `sesskey` values from other users.
 
 ## Impact
 
