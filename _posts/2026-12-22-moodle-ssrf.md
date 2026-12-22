@@ -226,6 +226,10 @@ tags: [moodle, ssrf, cve, cloud-metadata, pentest, unidade37]
 }
 </style>
 
+<div style="text-align:center;margin-bottom:1.5rem;">
+  <img src="{{ '/assets/images/moodle-ssrf/moodle-logo.svg' | relative_url }}" alt="Moodle" style="max-width:280px;width:60%;filter:brightness(0.9);">
+</div>
+
 # Moodle 5.3.2: authenticated SSRF via file parameter
 
 During an authenticated pentest against a Moodle instance, I found an SSRF in the URL Downloader repository. Any logged-in student can pass an arbitrary URL in the `file` parameter of `/repository/repository_ajax.php`, and Moodle's SSRF protection does not stop it.
