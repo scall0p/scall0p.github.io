@@ -485,16 +485,6 @@ When I opened the saved file, I was looking at the Apache `server-status` page f
 
 The leaked `server-status` data included the Apache and OpenSSL versions, server uptime and traffic counters, multiple production and staging vhosts on the same host, active client IPs, and active Moodle requests containing `sesskey` values from other users. The `sesskey` values are tied to authenticated sessions and are normally only exposed to the user who owns that session.
 
-### Information disclosure, session hijacking assessment and vhost enumeration
-
-The `server-status` exposure is an information disclosure issue. It does not directly authenticate an attacker or provide code execution. I did not attempt to use the leaked `sesskey` values against other users' sessions.
-
-To verify the value of a leaked `sesskey` without touching another session, I sent one of my own `sesskey` values to `/lib/ajax/service.php` without the `MoodleSession` cookie. Moodle rejected the request with `servicerequireslogin`. The `sesskey` is a CSRF token bound to the session, not the session cookie itself. Without the cookie, the leaked value does not authenticate a request, and using another user's sesskey would require authorization beyond the student account used in this assessment.
-
-The saved `server-status` output also enumerated at least six vhosts on the shared Apache server: the production Moodle instance, the staging Moodle vhost from the `Location` header, and four other LMS/course portals. I kept the write-up to the production and staging instances in scope and did not access the other vhosts.
-
-One thing I could not reproduce on production was the AWS metadata credential theft. `169.254.169.254` was reachable but returned `404` from a middleware layer, and `169.254.170.2`, `169.254.170.23`, `168.63.129.16` and `100.100.100.200` timed out. The ECS/EKS/Azure/Alibaba chain in printscreens 2 and 3 was validated in the local lab. What was confirmed on production is the authenticated SSRF via the file parameter and the missing blocklist.
-
 ## Impact
 
 So what can an authenticated student actually do with this? The answer depends on how the Moodle instance was deployed.
@@ -502,6 +492,12 @@ So what can an authenticated student actually do with this? The answer depends o
 On an upgraded instance, `curl_security_helper` is effectively absent. The `file` parameter becomes a general-purpose HTTP client running inside the Moodle server. I used it to scan loopback ports, read internal response headers, download arbitrary internal HTTP responses and pull the Apache `server-status` page into a draft file. The same primitive can reach internal admin panels, metadata services and other HTTP services that are only supposed to be reachable from the server itself. The production test confirmed this path.
 
 On a fresh install with the default blocklist active, the protection is present but incomplete. It blocks `169.254.169.254`, yet leaves `169.254.170.2`, `169.254.170.23`, `168.63.129.16` and `100.100.100.200` reachable. When the workload exposes one of those metadata endpoints, the same authenticated student can request the cloud metadata URL through `file` and read the response through the repository listing and download flow. The lab reproduced the full credential path against a mock ECS metadata service; production metadata endpoints did not return credentials in this assessment.
+
+### Information disclosure
+
+The `server-status` exposure leaks operational data that extends the attack surface. The saved output enumerated at least six vhosts on the shared Apache server: the production Moodle instance, the staging Moodle vhost from the `Location` header, and four other LMS/course portals. It also exposed active `sesskey` values in query strings. The `sesskey` is a CSRF token bound to the session — I verified that it does not authenticate a request without the matching `MoodleSession` cookie — but its presence in `server-status` means any student with this SSRF can harvest CSRF tokens for every concurrent session on the server.
+
+The AWS metadata credential theft (`169.254.170.2`) was validated in the local lab but could not be reproduced on the production target: `169.254.169.254` returned `404` from a middleware layer, and the other metadata IPs timed out. What was confirmed on production is the authenticated SSRF via the file parameter, the missing blocklist on the upgraded instance, and the `server-status` information disclosure.
 
 The real impact is not a single request or a single leaked header. It is the loss of the boundary between the Moodle application and the network behind it. An authenticated student account, which is often the lowest privilege role on the platform, can turn the server into an internal HTTP client and use its position to reach services and cloud metadata that are not meant to be exposed to end users.
 
