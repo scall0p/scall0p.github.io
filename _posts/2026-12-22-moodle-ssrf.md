@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Moodle 5.3.2: Authenticated SSRF via the file Parameter"
+title: "Moodle 5.3.2: authenticated SSRF via the file parameter"
 date: 2026-12-22
 tags: [moodle, ssrf, cve, cloud-metadata, pentest, unidade37]
 ---
