@@ -483,7 +483,7 @@ When I opened the saved file, I was looking at the Apache `server-status` page f
   <figcaption>Apache server-status page exposes active requests and sesskey values from other sessions (redacted)</figcaption>
 </figure>
 
-The leaked `server-status` data included the Apache and OpenSSL versions, server uptime and traffic counters, multiple production and staging vhosts on the same host, active client IPs, and active Moodle requests containing `sesskey` values from other users. The `sesskey` values are tied to authenticated sessions and are normally only exposed to the user who owns that session.
+The leaked `server-status` data included the Apache and OpenSSL versions, server uptime and traffic counters, multiple vhosts, including the production and staging Moodle instances, plus active requests with client IPs, methods, paths and Moodle `sesskey` values from other sessions.
 
 ## Impact
 
@@ -493,9 +493,7 @@ On an upgraded instance, `curl_security_helper` is effectively absent. The `file
 
 On a fresh install with the default blocklist active, the protection is present but incomplete. It blocks `169.254.169.254`, yet leaves `169.254.170.2`, `169.254.170.23`, `168.63.129.16` and `100.100.100.200` reachable. When the workload exposes one of those metadata endpoints, the same authenticated student can request the cloud metadata URL through `file` and read the response through the repository listing and download flow. The lab reproduced the full credential path against a mock ECS metadata service; production metadata endpoints did not return credentials in this assessment.
 
-### Information disclosure
-
-The `server-status` exposure leaks operational data that extends the attack surface. The saved output enumerated at least six vhosts on the shared Apache server: the production Moodle instance, the staging Moodle vhost from the `Location` header, and four other LMS/course portals. It also exposed active `sesskey` values in query strings. The `sesskey` is a CSRF token bound to the session — I verified that it does not authenticate a request without the matching `MoodleSession` cookie — but its presence in `server-status` means any student with this SSRF can harvest CSRF tokens for every concurrent session on the server.
+On production, the `server-status` exposure also leaks operational data that extends the attack surface. The saved output enumerated at least six vhosts on the shared Apache server: the production Moodle instance, the staging Moodle vhost from the `Location` header, and four other LMS/course portals. It also exposed active `sesskey` values in query strings. The `sesskey` is a CSRF token bound to the session; I verified that it does not authenticate a request without the matching `MoodleSession` cookie, but its presence in `server-status` means any student with this SSRF can harvest CSRF tokens for every concurrent session on the server.
 
 The AWS metadata credential theft (`169.254.170.2`) was validated in the local lab but could not be reproduced on the production target: `169.254.169.254` returned `404` from a middleware layer, and the other metadata IPs timed out. What was confirmed on production is the authenticated SSRF via the file parameter, the missing blocklist on the upgraded instance, and the `server-status` information disclosure.
 
