@@ -359,6 +359,8 @@ The default `curlsecurityblockedhosts` value in `admin/settings/security.php` bl
 
 Moodle's own HTTP Security documentation describes `169.254.169.254` as the metadata address used by AWS and some other providers. The intent to block cloud metadata is clearly there. But an admin who follows that documentation and saves the recommended defaults still ends up vulnerable through the `file` parameter.
 
+Alternate numeric IP encodings such as decimal, hex, octal, IPv6-mapped addresses and DNS aliases were normalized and blocked by `curl_security_helper` in the lab. The bypass is not an encoding trick: it comes from the destinations missing from the default blocklist and from upgraded instances where the blocklist is not configured at all.
+
 ### Upgraded instances have no blocklist at all
 
 `curlsecurityblockedhosts` and `curlsecurityallowedport` are only written to the database during a fresh install, through `admin_apply_default_settings()` in `lib/installlib.php`. There is no migration for them in `lib/db/upgrade.php`.
