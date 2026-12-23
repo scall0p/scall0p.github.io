@@ -234,7 +234,7 @@ tags: [moodle, ssrf, cve, cloud-metadata, pentest, unidade37]
 
 **Correction note:** I originally presented this as a new vulnerability. The SSRF was already known from prior research; I updated this write-up to credit that work and clarify the contribution here.
 
-During an authenticated pentest against a Moodle instance, I revalidated a known SSRF in the URL Downloader repository. The issue was already publicly documented by [Hacktive Security's 2020 research](https://hacktive.pl/en/blog/moodle-ssrf/), including the File Picker image parsing flow, and the blind variant is tracked as CVE-2018-1042. Any logged-in student can pass an arbitrary URL in the `file` parameter of `/repository/repository_ajax.php`, and Moodle's SSRF protection does not stop it in the configuration I tested.
+During an authenticated pentest against a Moodle instance, I revalidated a known SSRF in the URL Downloader repository. The issue was already publicly documented by [prior research on the Moodle Filepicker SSRF](https://www.exploit-db.com/exploits/47177), including the File Picker image parsing flow, and the blind variant is tracked as CVE-2018-1042. Any logged-in student can pass an arbitrary URL in the `file` parameter of `/repository/repository_ajax.php`, and Moodle's SSRF protection does not stop it in the configuration I tested.
 
 This write-up focuses on the production revalidation and additional impact: arbitrary internal HTTP response read, Apache `server-status` disclosure and the blocklist behavior on upgraded instances.
 
