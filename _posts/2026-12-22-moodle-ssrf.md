@@ -232,7 +232,11 @@ tags: [moodle, ssrf, cve, cloud-metadata, pentest, unidade37]
 
 # Moodle 5.3.2: authenticated SSRF via file parameter
 
-During an authenticated pentest against a Moodle instance, I found an SSRF in the URL Downloader repository. Any logged-in student can pass an arbitrary URL in the `file` parameter of `/repository/repository_ajax.php`, and Moodle's SSRF protection does not stop it.
+**Correction note:** I originally presented this as a new vulnerability. The SSRF was already known from prior research; I updated this write-up to credit that work and clarify the contribution here.
+
+During an authenticated pentest against a Moodle instance, I revalidated a known SSRF in the URL Downloader repository. The issue was already publicly documented by [Hacktive Security's 2020 research](https://hacktive.pl/en/blog/moodle-ssrf/), including the File Picker image parsing flow, and the blind variant is tracked as CVE-2018-1042. Any logged-in student can pass an arbitrary URL in the `file` parameter of `/repository/repository_ajax.php`, and Moodle's SSRF protection does not stop it in the configuration I tested.
+
+This write-up focuses on the production revalidation and additional impact: arbitrary internal HTTP response read, Apache `server-status` disclosure and the blocklist behavior on upgraded instances.
 
 The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Default Initialization of Resource), with a CVSS 3.1 score of 9.6 (`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`). Tested against Moodle 5.3.2 and 4.5 LTS code paths; the same URL Downloader flow is present in supported versions. I reported it to Moodle on 2026-12-16. There is no vendor fix at the time of writing. Research and write-up by Unidade 37 Security Research (Vinicius Vieira, scallop).
 
