@@ -238,7 +238,7 @@ During an authenticated pentest against a Moodle instance, I revalidated a known
 
 This write-up focuses on the production revalidation and additional impact: arbitrary internal HTTP response read, Apache `server-status` disclosure and the blocklist behavior on upgraded instances.
 
-The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Default Initialization of Resource), with a CVSS 3.1 score of 9.6 (`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`). Tested against Moodle 5.3.2 and 4.5 LTS code paths; the same URL Downloader flow is present in supported versions. I reported it to Moodle on 2026-12-16. There is no vendor fix at the time of writing. Research and write-up by Unidade 37 Security Research (Vinicius Vieira, scallop).
+The issue is CWE-918 (Server-Side Request Forgery) and CWE-1188 (Insecure Default Initialization of Resource), with a CVSS 3.1 score of 7.1 (`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N`). Tested against Moodle 5.3.2 and 4.5 LTS code paths; the same URL Downloader flow is present in supported versions. I reported it to Moodle on 2026-12-16. There is no vendor fix at the time of writing. Research and write-up by Unidade 37 Security Research (Vinicius Vieira, scallop).
 
 | # | Main section |
 | --- | --- |
@@ -509,7 +509,7 @@ The AWS metadata credential theft (`169.254.170.2`) was validated in the local l
 
 The real impact is not a single request or a single leaked header. It is the loss of the boundary between the Moodle application and the network behind it. An authenticated student account, which is often the lowest privilege role on the platform, can turn the server into an internal HTTP client and use its position to reach services and cloud metadata that are not meant to be exposed to end users.
 
-CVSS 3.1: 9.6 Critical, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N`
+CVSS 3.1: 7.1 High, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N`
 
 ## Fixing it
 
